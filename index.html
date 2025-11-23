@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBill - Professional Invoice Management SaaS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="#" class="navbar-brand">
+                <i class="fas fa-receipt"></i>
+                <span>QuickBill</span>
+            </a>
+            <div class="navbar-actions">
+                <div class="user-profile">
+                    <div class="avatar" id="userAvatar">SB</div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.9em;">Shopkeeper</div>
+                        <div style="font-size: 0.8em; color: var(--text-secondary);">Premium Plan</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="#" class="nav-link active" onclick="switchTab(event, 'dashboard')"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <li><a href="#" class="nav-link" onclick="switchTab(event, 'invoices')"><i class="fas fa-file-invoice"></i> Invoices</a></li>
+            <li><a href="#" class="nav-link" onclick="switchTab(event, 'create')"><i class="fas fa-plus-circle"></i> Create Invoice</a></li>
+            <li><a href="#" class="nav-link" onclick="switchTab(event, 'settings')"><i class="fas fa-cog"></i> Settings</a></li>
+            <li><a href="#" class="nav-link" onclick="switchTab(event, 'help')"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Alert Messages -->
+        <div class="alert alert-success" id="successAlert">
+            <i class="fas fa-check-circle"></i> <span id="successMessage"></span>
+        </div>
+        <div class="alert alert-error" id="errorAlert">
+            <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="page-header">
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Welcome back! Here's your invoice overview.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Total Invoices</h3>
+                        <p id="totalInvoices">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Paid Revenue</h3>
+                        <p id="totalRevenue">₹0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Paid Invoices</h3>
+                        <p id="paidInvoices">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon danger">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Unpaid Invoices</h3>
+                        <p id="unpaidInvoices">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Recent Invoices</h2>
+                    <a href="#" onclick="switchTab(event, 'create')" class="btn btn-primary btn-small">
+                        <i class="fas fa-plus"></i> Create New
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Invoice No</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Payment Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentInvoicesTable">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-secondary);">No invoices yet. Create your first invoice!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Invoice Tab -->
+        <div id="create" class="tab-content">
+            <div class="page-header">
+                <h1 class="page-title" id="createPageTitle">Create New Invoice</h1>
+                <p class="page-subtitle" id="createPageSubtitle">Fill in the details below to generate a professional invoice.</p>
+            </div>
+
+            <div class="edit-mode-badge" id="editModeBadge">
+                <i class="fas fa-edit"></i> You are editing an existing invoice
+            </div>
+
+            <div class="card">
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchSubTab(event, 'shop-details')">Shop Details</button>
+                    <button class="tab-button" onclick="switchSubTab(event, 'customer-details')">Customer</button>
+                    <button class="tab-button" onclick="switchSubTab(event, 'products')">Products</button>
+                    <button class="tab-button" onclick="switchSubTab(event, 'tax-settings')">Tax Settings</button>
+                </div>
+
+                <!-- Shop Details Tab -->
+                <div id="shop-details" class="tab-content active">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Shop Name <span class="required">*</span></label>
+                            <input type="text" id="shopName" placeholder="Enter your shop name">
+                        </div>
+                        <div class="form-group">
+                            <label>GST Number <span class="required">*</span></label>
+                            <input type="text" id="gstNumber" placeholder="Enter GST number">
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number <span class="required">*</span></label>
+                            <input type="tel" id="contactNumber" placeholder="Enter contact number">
+                        </div>
+                        <div class="form-group">
+                            <label>State Code <span class="required">*</span></label>
+                            <input type="text" id="stateCode" placeholder="Enter state code">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Shop Address <span class="required">*</span></label>
+                        <textarea id="shopAddress" placeholder="Enter complete shop address"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Terms of Delivery</label>
+                        <input type="text" id="termsOfDelivery" placeholder="e.g., BAJAJ FINSERV">
+                    </div>
+                </div>
+
+                <!-- Customer Details Tab -->
+                <div id="customer-details" class="tab-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Invoice Number <span class="required">*</span></label>
+                            <input type="text" id="invoiceNumber" placeholder="e.g., INV-001">
+                        </div>
+                        <div class="form-group">
+                            <label>Invoice Date <span class="required">*</span></label>
+                            <input type="date" id="invoiceDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Customer Name <span class="required">*</span></label>
+                            <input type="text" id="customerName" placeholder="Enter customer name">
+                        </div>
+                        <div class="form-group">
+                            <label>Customer Contact <span class="required">*</span></label>
+                            <input type="tel" id="customerContact" placeholder="Enter customer contact">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Customer Mobile</label>
+                            <input type="tel" id="customerMobile" placeholder="Enter mobile number">
+                        </div>
+                        <div class="form-group">
+                            <label>Customer State <span class="required">*</span></label>
+                            <input type="text" id="customerState" placeholder="Enter state">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Customer Address <span class="required">*</span></label>
+                        <textarea id="customerAddress" placeholder="Enter complete customer address"></textarea>
+                    </div>
+                </div>
+
+                <!-- Products Tab -->
+                <div id="products" class="tab-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Product Description <span class="required">*</span></label>
+                            <input type="text" id="productDescription" placeholder="Enter product description">
+                        </div>
+                        <div class="form-group">
+                            <label>HSN Code <span class="required">*</span></label>
+                            <input type="text" id="hsnCode" placeholder="Enter HSN code">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity <span class="required">*</span></label>
+                            <input type="number" id="quantity" min="1" placeholder="Enter quantity">
+                        </div>
+                        <div class="form-group">
+                            <label>Rate (₹) <span class="required">*</span></label>
+                            <input type="number" id="rate" min="0" step="0.01" placeholder="Enter rate">
+                        </div>
+                    </div>
+                    <div class="button-group-inline">
+                        <button class="btn btn-primary" id="addProductBtn" onclick="addProduct()">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                        <button class="btn btn-success" id="updateProductBtn" onclick="updateProduct()" style="display: none;">
+                            <i class="fas fa-save"></i> Save Product
+                        </button>
+                        <button class="btn btn-secondary" id="cancelEditBtn" onclick="cancelEditProduct()" style="display: none;">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <span class="product-edit-badge" id="editProductBadge">
+                            <i class="fas fa-edit"></i> Editing Product
+                        </span>
+                    </div>
+
+                    <div class="table-responsive" style="margin-top: 20px;">
+                        <table id="productsTable" style="display: none;">
+                            <thead>
+                                <tr>
+                                    <th>Sl No.</th>
+                                    <th>Description</th>
+                                    <th>HSN Code</th>
+                                    <th>Qty</th>
+                                    <th>Rate</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tax Settings Tab -->
+                <div id="tax-settings" class="tab-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>CGST Rate (%) <span class="required">*</span></label>
+                            <input type="number" id="cgstRate" min="0" step="0.01" value="9" onchange="calculateTotals()">
+                        </div>
+                        <div class="form-group">
+                            <label>SGST Rate (%) <span class="required">*</span></label>
+                            <input type="number" id="sgstRate" min="0" step="0.01" value="9" onchange="calculateTotals()">
+                        </div>
+                    </div>
+
+                    <div class="card" style="background: var(--light-bg); border: none; margin-top: 20px;">
+                        <h3 style="margin-bottom: 15px;">Tax Summary</h3>
+                        <div class="form-grid">
+                            <div>
+                                <p style="color: var(--text-secondary); font-size: 0.9em; margin-bottom: 5px;">Subtotal</p>
+                                <p style="font-size: 1.5em; font-weight: 700;">₹<span id="subtotalDisplay">0.00</span></p>
+                            </div>
+                            <div>
+                                <p style="color: var(--text-secondary); font-size: 0.9em; margin-bottom: 5px;">CGST</p>
+                                <p style="font-size: 1.5em; font-weight: 700;">₹<span id="cgstDisplay">0.00</span></p>
+                            </div>
+                            <div>
+                                <p style="color: var(--text-secondary); font-size: 0.9em; margin-bottom: 5px;">SGST</p>
+                                <p style="font-size: 1.5em; font-weight: 700;">₹<span id="sgstDisplay">0.00</span></p>
+                            </div>
+                            <div style="background: var(--primary-color); color: white; padding: 15px; border-radius: 8px;">
+                                <p style="color: rgba(255,255,255,0.8); font-size: 0.9em; margin-bottom: 5px;">Grand Total</p>
+                                <p style="font-size: 1.5em; font-weight: 700;">₹<span id="grandTotalDisplay">0.00</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Invoice Button at the end -->
+                    <div class="button-group">
+                        <button class="btn btn-success" id="mainActionBtn" onclick="handleMainAction()">
+                            <i class="fas fa-file-pdf"></i> Generate Invoice
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoice Preview -->
+            <div id="invoicePreview" class="invoice-preview"></div>
+        </div>
+
+        <!-- Invoices List Tab -->
+        <div id="invoices" class="tab-content">
+            <div class="page-header">
+                <h1 class="page-title">All Invoices</h1>
+                <p class="page-subtitle">View and manage all your invoices</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Search & Filter</h2>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-search"></i> Search Invoice</label>
+                        <input 
+                            type="text" 
+                            id="invoiceSearchInput" 
+                            placeholder="Search by invoice number, customer name, contact, product name, or description..."
+                            onkeyup="searchInvoices()"
+                        >
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn btn-secondary btn-small" onclick="resetSearch()">
+                        <i class="fas fa-redo"></i> Reset Search
+                    </button>
+                    <span id="searchResultsCount" style="align-self: center; color: var(--text-secondary); font-size: 0.9em;"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Invoice No</th>
+                                <th>Customer</th>
+                                <th>Contact</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Payment Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allInvoicesTable">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-secondary);">No invoices found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div class="page-header">
+                <h1 class="page-title">Settings</h1>
+                <p class="page-subtitle">Manage your business and account settings</p>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Default Shop Details</h2>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Shop Name</label>
+                        <input type="text" id="settingsShopName" placeholder="Enter shop name">
+                    </div>
+                    <div class="form-group">
+                        <label>GST Number</label>
+                        <input type="text" id="settingsGstNumber" placeholder="Enter GST number">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="tel" id="settingsContactNumber" placeholder="Enter contact number">
+                    </div>
+                    <div class="form-group">
+                        <label>State Code</label>
+                        <input type="text" id="settingsStateCode" placeholder="Enter state code">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="settingsAddress" placeholder="Enter complete address"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="saveSettings()">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+        </div>
+
+        <!-- Help Tab -->
+        <div id="help" class="tab-content">
+            <div class="page-header">
+                <h1 class="page-title">Help & Support</h1>
+                <p class="page-subtitle">Get help with QuickBill</p>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom: 15px;">Frequently Asked Questions</h3>
+                <div style="color: var(--text-secondary);">
+                    <p style="margin-bottom: 10px;"><strong>Q: How do I create an invoice?</strong></p>
+                    <p style="margin-bottom: 20px;">A: Click on "Create Invoice" in the sidebar, fill in the shop and customer details, add products, set tax rates, and click "Generate Invoice" at the end of Tax Settings.</p>
+                    
+                    <p style="margin-bottom: 10px;"><strong>Q: How do I edit products in an invoice?</strong></p>
+                    <p style="margin-bottom: 20px;">A: Click Edit on any product to modify it. The product fields will fill up. Update the details and click "Save Product" to save changes. You can also add new products by clicking "Add Product".</p>
+
+                    <p style="margin-bottom: 10px;"><strong>Q: How is the revenue calculated?</strong></p>
+                    <p>A: Total revenue only includes invoices marked as "Paid". Unpaid invoices are not counted in the revenue total.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('deleteModal')">&times;</button>
+            <div class="modal-header">
+                <i class="fas fa-trash" style="color: var(--danger-color); margin-right: 10px;"></i>
+                Delete Invoice
+            </div>
+            <p style="margin-bottom: 20px; color: var(--text-secondary);">Are you sure you want to delete this invoice? This action cannot be undone.</p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-danger" onclick="confirmDelete()" style="flex: 1;">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal('deleteModal')" style="flex: 1;">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Changes Confirmation Modal -->
+    <div id="saveModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('saveModal')">&times;</button>
+            <div class="modal-header">
+                <i class="fas fa-check-circle" style="color: var(--success-color); margin-right: 10px;"></i>
+                Save Changes
+            </div>
+            <p style="margin-bottom: 20px; color: var(--text-secondary);">Are you sure you want to save the changes to this invoice? This will update the existing invoice.</p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="confirmSave()" style="flex: 1;">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal('saveModal')" style="flex: 1;">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Generated Modal -->
+    <div id="invoiceGeneratedModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('invoiceGeneratedModal')">&times;</button>
+            <div class="modal-header">
+                <i class="fas fa-check-circle" style="color: var(--success-color); margin-right: 10px;"></i>
+                Invoice Generated Successfully!
+            </div>
+            <p style="margin-bottom: 20px; color: var(--text-secondary);">
+                Your invoice has been created and saved successfully. You can view it in the <strong>Invoices</strong> section or download it directly.
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="goToInvoicesTab()" style="flex: 1;">
+                    <i class="fas fa-file-invoice"></i> View Invoices
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal('invoiceGeneratedModal')" style="flex: 1;">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
